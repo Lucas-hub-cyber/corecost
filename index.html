@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreCost</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="app-card">
+      <div class="hero">
+        <p class="eyebrow">CM Estructuras</p>
+        <h1>CoreCost</h1>
+        <p class="subtitle">Cotizador rapido comercial por metros cuadrados</p>
+      </div>
+
+      <div class="steps">
+        <div class="step is-active" id="stepIndicator1">1. Cliente</div>
+        <div class="step" id="stepIndicator2">2. Proyecto</div>
+        <div class="step" id="stepIndicator3">3. Cotizacion</div>
+      </div>
+
+      <section class="panel is-active" id="pantalla1">
+        <h2>Datos del cliente</h2>
+        <div class="form-grid">
+          <label>
+            <span>Empresa</span>
+            <input id="clienteEmpresa" placeholder="Constructora ABC SAS">
+          </label>
+          <label>
+            <span>NIT</span>
+            <input id="clienteNit" placeholder="900123456-7">
+          </label>
+          <label>
+            <span>Ciudad</span>
+            <input id="clienteCiudad" placeholder="Medellin">
+          </label>
+          <label>
+            <span>Riesgo cliente</span>
+            <select id="clienteRiesgo">
+              <option value="BAJO" selected>Bajo</option>
+              <option value="MEDIO">Medio</option>
+              <option value="ALTO">Alto</option>
+            </select>
+          </label>
+          <label>
+            <span>Contacto</span>
+            <input id="clienteContacto" placeholder="Juan Garcia">
+          </label>
+          <label>
+            <span>Telefono</span>
+            <input id="clienteTelefono" placeholder="+57 300 000 0000">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="primary" onclick="irPaso(2)">Continuar a proyecto</button>
+        </div>
+      </section>
+
+      <section class="panel" id="pantalla2">
+        <h2>Datos del proyecto</h2>
+        <div class="form-grid">
+          <label>
+            <span>Nombre del proyecto</span>
+            <input id="proyectoNombre" placeholder="Bodega Living">
+          </label>
+          <label>
+            <span>Area (m2)</span>
+            <input id="m2" type="number" min="0" step="0.01" placeholder="4800">
+          </label>
+          <label>
+            <span>Linea</span>
+            <select id="tipo" onchange="actualizarTiposBase(); actualizarClasificacionAsistida();">
+              <option value="TC">TC</option>
+              <option value="MO">MO</option>
+            </select>
+          </label>
+          <label>
+            <span>Complejidad comercial</span>
+            <select id="complejidad">
+              <option value="1" selected>Baja</option>
+              <option value="1.04">Estandar</option>
+              <option value="1.08">Media</option>
+              <option value="1.12">Alta</option>
+            </select>
+          </label>
+          <label>
+            <span>Reserva tecnica (%)</span>
+            <input id="reservaTecnica" type="number" min="0" step="0.1" value="0">
+          </label>
+        </div>
+
+        <div class="advisor-card">
+          <h3>Seleccion del modelo</h3>
+          <div class="form-grid compact-grid two-cols">
+              <label>
+                <span>Naturaleza del proyecto</span>
+                <select id="naturalezaProyecto" onchange="aplicarClasificacionAsistida()">
+                  <option value="refuerzo">Refuerzo / Adecuacion</option>
+                  <option value="bodega" selected>Bodega / Edificio</option>
+                  <option value="industrial">Industrial especial</option>
+                </select>
+              </label>
+              <label>
+                <span>Peso del alcance</span>
+                <select id="pesoAlcance" onchange="aplicarClasificacionAsistida()">
+                  <option value="liviano">Solucion puntual</option>
+                  <option value="estructural" selected>Proyecto estandar</option>
+                  <option value="complejo">Proyecto especial</option>
+                </select>
+              </label>
+          </div>
+          <div id="recomendacionModelo" class="recommendation"></div>
+          <div class="help-list">
+            <div class="help-item">
+              <strong>Solucion puntual</strong>
+              <span>Refuerzos, adecuaciones o trabajos acotados con menor carga y menor alcance.</span>
+            </div>
+            <div class="help-item">
+              <strong>Proyecto estandar</strong>
+              <span>Bodegas o edificios tipicos con alcance claro y comportamiento estructural repetible.</span>
+            </div>
+            <div class="help-item">
+              <strong>Proyecto especial</strong>
+              <span>Casos industriales o no convencionales que requieren validacion adicional y mayor control.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="secondary" onclick="irPaso(1)">Volver</button>
+          <button class="primary" onclick="calcularCotizacion()">Calcular cotizacion</button>
+        </div>
+      </section>
+
+      <section class="panel" id="pantalla3">
+        <h2>Cotizacion recomendada</h2>
+        <div id="resultado" class="result-grid"></div>
+
+        <div class="actions">
+          <button class="secondary" onclick="irPaso(2)">Editar proyecto</button>
+          <button class="primary" onclick="reiniciarFormulario()">Nueva cotizacion</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js?v=2"></script>
+</body>
+</html>
