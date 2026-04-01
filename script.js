@@ -86,8 +86,16 @@ function actualizarTiposBase() {
 
 function irPaso(paso) {
   for (let index = 1; index <= 3; index += 1) {
-    document.getElementById(`pantalla${index}`).classList.toggle("is-active", index === paso);
-    document.getElementById(`stepIndicator${index}`).classList.toggle("is-active", index === paso);
+    const pantalla = document.getElementById(`pantalla${index}`);
+    const indicador = document.getElementById(`stepIndicator${index}`);
+
+    if (pantalla) {
+      pantalla.classList.toggle("is-active", index === paso);
+    }
+
+    if (indicador) {
+      indicador.classList.toggle("is-active", index === paso);
+    }
   }
 }
 
@@ -165,19 +173,13 @@ function aplicarClasificacionAsistida() {
 }
 
 function calcularCotizacion() {
-  const empresa = document.getElementById("clienteEmpresa").value.trim();
+  const empresa = document.getElementById("clienteEmpresa").value.trim() || "Prueba interna";
   const proyecto = document.getElementById("proyectoNombre").value.trim();
   const m2 = Number(document.getElementById("m2").value);
   const complejidad = Number(document.getElementById("complejidad").value);
   const reservaTecnica = Number(document.getElementById("reservaTecnica").value) / 100;
   const riesgoCliente = document.getElementById("clienteRiesgo").value;
   const { tipo, modelo } = obtenerModeloSeleccionado();
-
-  if (!empresa) {
-    alert("Completa el nombre de la empresa");
-    irPaso(1);
-    return;
-  }
 
   if (!proyecto || m2 <= 0 || !modelo) {
     alert("Completa los datos del proyecto");
@@ -256,7 +258,7 @@ function reiniciarFormulario() {
   actualizarTiposBase();
   actualizarClasificacionAsistida();
   document.getElementById("resultado").innerHTML = "";
-  irPaso(1);
+  irPaso(2);
 }
 
 function claseRiesgo(riesgo) {
@@ -277,3 +279,4 @@ function capitalizar(valor) {
 
 actualizarTiposBase();
 actualizarClasificacionAsistida();
+irPaso(2);

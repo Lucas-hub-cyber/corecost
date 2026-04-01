@@ -54,6 +54,10 @@ body {
   margin-top: 28px;
 }
 
+.steps.steps-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .step {
   padding: 14px 16px;
   border-radius: 999px;
