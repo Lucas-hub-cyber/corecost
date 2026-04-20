@@ -91,6 +91,13 @@ body {
   font-size: 24px;
 }
 
+.section-intro {
+  margin: 0 0 18px;
+  color: #b6c1da;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -99,15 +106,23 @@ body {
 
 label {
   display: block;
+  position: relative;
 }
 
 label span {
   display: block;
   margin-bottom: 8px;
   color: #94a8cf;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.input-help {
+  display: block;
+  margin-top: 6px;
+  color: #9eb3de;
+  font-size: 12px;
 }
 
 input,
@@ -121,6 +136,21 @@ button {
   color: #f4f7fb;
   padding: 14px 16px;
   font-size: 18px;
+}
+
+select {
+  position: relative;
+  z-index: 2;
+  background-color: #1a2741;
+}
+
+select:focus {
+  z-index: 10;
+}
+
+option {
+  background: #1a2741;
+  color: #f4f7fb;
 }
 
 input::placeholder {
@@ -177,7 +207,7 @@ select:focus {
 .help-list {
   display: grid;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .help-item {
@@ -197,6 +227,42 @@ select:focus {
   color: #b8c6e2;
   font-size: 14px;
   line-height: 1.4;
+}
+
+.help-toggle {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(153, 179, 255, 0.14);
+  background: #111b30;
+}
+
+.help-toggle summary {
+  cursor: pointer;
+  color: #b9ccf7;
+  font-weight: 600;
+  list-style: none;
+}
+
+.help-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-toggle summary::before {
+  content: "+ ";
+  color: #7fa4ff;
+}
+
+.help-toggle[open] summary::before {
+  content: "- ";
+}
+
+.advanced-toggle {
+  margin-top: 16px;
+}
+
+.advanced-grid {
+  margin-top: 12px;
 }
 
 button {

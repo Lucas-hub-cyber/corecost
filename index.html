@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CoreCost</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main class="app-shell">
@@ -55,6 +55,7 @@
 
       <section class="panel is-active" id="pantalla2">
         <h2>Motor de cotizacion</h2>
+        <p class="section-intro">Cotizacion rapida: habla en lenguaje comercial. El sistema traduce internamente la logica tecnica.</p>
         <div class="form-grid">
           <label>
             <span>Nombre del proyecto</span>
@@ -65,62 +66,90 @@
             <input id="m2" type="number" min="0" step="0.01" placeholder="4800">
           </label>
           <label>
-            <span>Linea</span>
-            <select id="tipo" onchange="actualizarTiposBase(); actualizarClasificacionAsistida();">
-              <option value="TC">TC</option>
-              <option value="MO">MO</option>
+            <span>Tipo de proyecto</span>
+            <select id="tipoProyecto" onchange="actualizarTiposBase(); actualizarClasificacionAsistida();">
+              <option value="BODEGA" selected>Bodega</option>
+              <option value="EDIFICIO">Edificio</option>
+              <option value="CASA">Casa</option>
+              <option value="CUBIERTA">Cubierta</option>
+              <option value="MEZZANINE">Mezzanine</option>
+              <option value="FACHADA">Fachada</option>
+              <option value="REFUERZO">Refuerzo</option>
             </select>
           </label>
           <label>
-            <span>Complejidad comercial</span>
-            <select id="complejidad">
-              <option value="1" selected>Baja</option>
-              <option value="1.04">Estandar</option>
-              <option value="1.08">Media</option>
-              <option value="1.12">Alta</option>
+            <span>Tipo de alcance</span>
+            <select id="tipoAlcance" onchange="aplicarClasificacionAsistida()">
+              <option value="PUNTUAL">Trabajo puntual</option>
+              <option value="ESTANDAR" selected>Proyecto estandar</option>
+              <option value="ESPECIAL">Proyecto especial</option>
             </select>
-          </label>
-          <label>
-            <span>Reserva tecnica (%)</span>
-            <input id="reservaTecnica" type="number" min="0" step="0.1" value="0">
           </label>
         </div>
 
+        <details class="help-toggle advanced-toggle">
+          <summary>Ajustes avanzados (opcional)</summary>
+          <div class="form-grid advanced-grid">
+            <label>
+              <span>Complejidad del proyecto</span>
+              <select id="complejidadProyecto">
+                <option value="BAJA" selected>Baja</option>
+                <option value="MEDIA">Media</option>
+                <option value="ALTA">Alta</option>
+              </select>
+            </label>
+            <label>
+              <span>Riesgo cliente</span>
+              <select id="riesgoCliente">
+                <option value="BAJO" selected>Bajo</option>
+                <option value="MEDIO">Medio</option>
+                <option value="ALTO">Alto</option>
+              </select>
+            </label>
+            <label>
+              <span>Condicion del proyecto</span>
+              <select id="condicionProyecto">
+                <option value="NORMAL" selected>Normal</option>
+                <option value="AJUSTADO">Ajustado</option>
+                <option value="CRITICO">Critico</option>
+              </select>
+            </label>
+            <label>
+              <span>Condicion de negociacion</span>
+              <select id="condicionNegociacion">
+                <option value="NORMAL" selected>Normal</option>
+                <option value="COMPETIDO">Competido</option>
+                <option value="ESTRATEGICO">Estrategico</option>
+              </select>
+            </label>
+            <label>
+              <span>Reserva tecnica (%)</span>
+              <input id="reservaTecnica" type="number" min="2" max="5" step="0.1" value="3">
+              <small class="input-help">Recomendado por sistema: 3%</small>
+            </label>
+          </div>
+        </details>
+
         <div class="advisor-card">
-          <h3>Seleccion del modelo</h3>
-          <div class="form-grid compact-grid two-cols">
-              <label>
-                <span>Naturaleza del proyecto</span>
-                <select id="naturalezaProyecto" onchange="aplicarClasificacionAsistida()">
-                  <option value="refuerzo">Refuerzo / Adecuacion</option>
-                  <option value="bodega" selected>Bodega / Edificio</option>
-                  <option value="industrial">Industrial especial</option>
-                </select>
-              </label>
-              <label>
-                <span>Peso del alcance</span>
-                <select id="pesoAlcance" onchange="aplicarClasificacionAsistida()">
-                  <option value="liviano">Solucion puntual</option>
-                  <option value="estructural" selected>Proyecto estandar</option>
-                  <option value="complejo">Proyecto especial</option>
-                </select>
-              </label>
-          </div>
+          <h3>Recomendacion automatica</h3>
           <div id="recomendacionModelo" class="recommendation"></div>
-          <div class="help-list">
-            <div class="help-item">
-              <strong>Solucion puntual</strong>
-              <span>Refuerzos, adecuaciones o trabajos acotados con menor carga y menor alcance.</span>
+          <details class="help-toggle">
+            <summary>Ver guia rapida</summary>
+            <div class="help-list">
+              <div class="help-item">
+                <strong>Trabajo puntual</strong>
+                <span>Refuerzos, adecuaciones o trabajos acotados con menor carga y menor alcance.</span>
+              </div>
+              <div class="help-item">
+                <strong>Proyecto estandar</strong>
+                <span>Bodegas o edificios tipicos con alcance claro y comportamiento estructural repetible.</span>
+              </div>
+              <div class="help-item">
+                <strong>Proyecto especial</strong>
+                <span>Casos industriales o no convencionales que requieren validacion adicional y mayor control.</span>
+              </div>
             </div>
-            <div class="help-item">
-              <strong>Proyecto estandar</strong>
-              <span>Bodegas o edificios tipicos con alcance claro y comportamiento estructural repetible.</span>
-            </div>
-            <div class="help-item">
-              <strong>Proyecto especial</strong>
-              <span>Casos industriales o no convencionales que requieren validacion adicional y mayor control.</span>
-            </div>
-          </div>
+          </details>
         </div>
 
         <div class="actions">
@@ -140,6 +169,6 @@
     </section>
   </main>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
