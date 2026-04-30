@@ -1,3 +1,9 @@
+// Estado de la última cotización calculada, usado por guardarEnSOCI()
+let ultimaCotizacion = null;
+// Tercero existente seleccionado en el buscador
+let _terceroSeleccionado = null;
+let _buscarTimer = null;
+
 const MODELOS = {
   TC: [
     {
@@ -162,6 +168,7 @@ function aplicarClasificacionAsistida() {
 }
 
 function calcularCotizacion() {
+  const cliente = document.getElementById("nombreCliente").value.trim();
   const proyecto = document.getElementById("proyectoNombre").value.trim();
   const m2 = Number(document.getElementById("m2").value);
   const tipoProyecto = document.getElementById("tipoProyecto").value;
@@ -275,10 +282,44 @@ function calcularCotizacion() {
     }
   });
 
+  ultimaCotizacion = {
+    nombreCliente: cliente,
+    nombreProyecto: proyecto,
+    tipoProyecto,
+    tipoAlcance,
+    areaM2: m2,
+    reservaTecnica: reservaTecnicaInput,
+    complejidad: complejidadProyecto,
+    riesgoCliente,
+    condicionProyecto,
+    condicionNegociacion,
+    precioObjetivoTotal: Math.round(precioObjetivoTotal),
+    precioMinimoTotal: Math.round(precioMinimoTotal),
+    costoEstimadoTotal: Math.round(costoProtegidoTotal),
+    precioPorM2: Math.round(precioObjetivoM2),
+    margenObjetivoPct: margenObjetivoAjustado,
+    margenMinimoPct: margenMinimoAjustado,
+    nivelRiesgo
+  };
+
+  const btnGuardar = document.getElementById("btn-guardar-soci");
+  if (btnGuardar) {
+    btnGuardar.disabled = false;
+    btnGuardar.textContent = "Guardar en SOCI";
+  }
+  const saveResult = document.getElementById("soci-save-result");
+  if (saveResult) saveResult.innerHTML = "";
+
+  // Sincronizar nombre del cliente con el campo de guardado y resetear modo
+  const inputGuardar = document.getElementById("nombreClienteGuardar");
+  if (inputGuardar) inputGuardar.value = cliente;
+  cambiarModoCliente("nuevo");
+
   irPaso(3);
 }
 
 function reiniciarFormulario() {
+  document.getElementById("nombreCliente").value = "";
   document.getElementById("proyectoNombre").value = "";
   document.getElementById("m2").value = "";
   document.getElementById("tipoProyecto").value = "BODEGA";
@@ -289,7 +330,11 @@ function reiniciarFormulario() {
   document.getElementById("condicionNegociacion").value = "NORMAL";
   document.getElementById("reservaTecnica").value = "3";
   document.getElementById("resultado").innerHTML = "";
-  actualizarClasificacionAsistida();
+  const saveResult = document.getElementById("soci-save-result");
+  if (saveResult) saveResult.innerHTML = "";
+  ultimaCotizacion = null;
+  _terceroSeleccionado = null;
+  aplicarClasificacionAsistida();
   irPaso(2);
 }
 
@@ -438,6 +483,136 @@ function guardarTrazabilidad(registro) {
   }
 }
 
+function cambiarModoCliente(modo) {
+  document.getElementById("btn-modo-nuevo").classList.toggle("active", modo === "nuevo");
+  document.getElementById("btn-modo-existente").classList.toggle("active", modo === "existente");
+  document.getElementById("modo-nuevo").style.display = modo === "nuevo" ? "" : "none";
+  document.getElementById("modo-existente").style.display = modo === "existente" ? "" : "none";
+  if (modo === "existente") {
+    _terceroSeleccionado = null;
+    document.getElementById("tercero-resultados").innerHTML = "";
+    document.getElementById("tercero-seleccionado").style.display = "none";
+    document.getElementById("buscarClienteInput").value = "";
+  }
+}
+
+function debounceBuscarTercero(query) {
+  clearTimeout(_buscarTimer);
+  const resultDiv = document.getElementById("tercero-resultados");
+  if (query.length < 2) {
+    resultDiv.innerHTML = "";
+    return;
+  }
+  resultDiv.innerHTML = "<div class='search-loading'>Buscando...</div>";
+  _buscarTimer = setTimeout(() => buscarTercero(query), 320);
+}
+
+async function buscarTercero(query) {
+  const baseUrl = (typeof window._DOLIBARR_ROOT !== "undefined") ? window._DOLIBARR_ROOT : "";
+  const resultDiv = document.getElementById("tercero-resultados");
+  try {
+    const resp = await fetch(baseUrl + "/custom/corecost/ajax/search_societe.php?q=" + encodeURIComponent(query));
+    const data = await resp.json();
+    if (!Array.isArray(data) || !data.length) {
+      resultDiv.innerHTML = "<div class='search-empty'>Sin resultados.</div>";
+      return;
+    }
+    resultDiv.innerHTML = data.map((s) =>
+      `<div class="search-item" onclick="seleccionarTercero(${s.id}, '${s.name}')">
+        <strong>${s.name}</strong>${s.town ? " &mdash; " + s.town : ""}
+       </div>`
+    ).join("");
+  } catch (e) {
+    resultDiv.innerHTML = "<div class='search-error'>Error al buscar. Verifica la conexión.</div>";
+  }
+}
+
+function seleccionarTercero(id, nombre) {
+  _terceroSeleccionado = { id, nombre };
+  document.getElementById("tercero-resultados").innerHTML = "";
+  document.getElementById("buscarClienteInput").value = nombre;
+  const info = document.getElementById("tercero-seleccionado");
+  info.style.display = "";
+  info.innerHTML = "<span class='tercero-check'>&#10003;</span> " + nombre;
+}
+
+async function guardarEnSOCI() {
+  if (!ultimaCotizacion) {
+    alert("No hay cotización calculada para guardar.");
+    return;
+  }
+
+  const modoNuevo = document.getElementById("btn-modo-nuevo").classList.contains("active");
+  let nombreCliente = "";
+  let socidExistente = 0;
+
+  if (modoNuevo) {
+    nombreCliente = document.getElementById("nombreClienteGuardar").value.trim();
+    if (!nombreCliente) {
+      alert("Ingresa el nombre del cliente.");
+      document.getElementById("nombreClienteGuardar").focus();
+      return;
+    }
+  } else {
+    if (!_terceroSeleccionado) {
+      alert("Selecciona un cliente de la lista de búsqueda.");
+      document.getElementById("buscarClienteInput").focus();
+      return;
+    }
+    socidExistente = _terceroSeleccionado.id;
+    nombreCliente  = _terceroSeleccionado.nombre;
+  }
+
+  const proyecto = ultimaCotizacion.nombreProyecto;
+  if (!proyecto) {
+    alert("Ingresa el nombre del proyecto antes de guardar.");
+    irPaso(2);
+    document.getElementById("proyectoNombre").focus();
+    return;
+  }
+
+  const btn = document.getElementById("btn-guardar-soci");
+  const resultDiv = document.getElementById("soci-save-result");
+  btn.disabled = true;
+  btn.textContent = "Guardando...";
+  resultDiv.innerHTML = "";
+
+  const token   = (typeof window._DOLTOKEN !== "undefined") ? window._DOLTOKEN : "";
+  const baseUrl = (typeof window._DOLIBARR_ROOT !== "undefined") ? window._DOLIBARR_ROOT : "";
+
+  try {
+    const response = await fetch(baseUrl + "/custom/corecost/ajax/save_quote.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...ultimaCotizacion, nombreCliente, socidExistente, token })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      btn.textContent = "Guardado ✓";
+      resultDiv.innerHTML = `
+        <div class="soci-save-ok">
+          <p>Cotización guardada correctamente en SOCI.</p>
+          <ul>
+            <li><a href="${result.urls.tercero}" target="_blank">Ver tercero: ${nombreCliente}</a></li>
+            <li><a href="${result.urls.proyecto}" target="_blank">Ver proyecto: ${proyecto} (${result.projectRef})</a></li>
+            <li><a href="${result.urls.proforma}" target="_blank">Ver proforma: ${result.propalRef}</a></li>
+          </ul>
+        </div>
+      `;
+    } else {
+      btn.disabled = false;
+      btn.textContent = "Guardar en SOCI";
+      resultDiv.innerHTML = `<div class="soci-save-error"><p>Error: ${result.error || "No se pudo guardar."}</p></div>`;
+    }
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = "Guardar en SOCI";
+    resultDiv.innerHTML = `<div class="soci-save-error"><p>Error de conexión. Verifica que estás dentro de SOCI.</p></div>`;
+  }
+}
+
 actualizarTiposBase();
-actualizarClasificacionAsistida();
+aplicarClasificacionAsistida();
 irPaso(2);

@@ -58,6 +58,10 @@
         <p class="section-intro">Cotizacion rapida: habla en lenguaje comercial. El sistema traduce internamente la logica tecnica.</p>
         <div class="form-grid">
           <label>
+            <span>Nombre del cliente</span>
+            <input id="nombreCliente" placeholder="Constructora ABC SAS">
+          </label>
+          <label>
             <span>Nombre del proyecto</span>
             <input id="proyectoNombre" placeholder="Bodega Living">
           </label>
@@ -160,6 +164,36 @@
       <section class="panel" id="pantalla3">
         <h2>Cotizacion recomendada</h2>
         <div id="resultado" class="result-grid"></div>
+
+        <div class="soci-client-panel">
+          <h3 class="soci-panel-title">Guardar en SOCI</h3>
+          <div class="client-mode-tabs">
+            <button class="client-mode-btn active" id="btn-modo-nuevo" onclick="cambiarModoCliente('nuevo')">Nuevo tercero</button>
+            <button class="client-mode-btn" id="btn-modo-existente" onclick="cambiarModoCliente('existente')">Tercero existente</button>
+          </div>
+
+          <div id="modo-nuevo" class="client-mode-content">
+            <label>
+              <span>Nombre del cliente</span>
+              <input id="nombreClienteGuardar" placeholder="Constructora ABC SAS">
+            </label>
+            <p class="mode-hint">Se creará un nuevo tercero en SOCI.</p>
+          </div>
+
+          <div id="modo-existente" class="client-mode-content" style="display:none">
+            <label>
+              <span>Buscar cliente existente</span>
+              <input id="buscarClienteInput" placeholder="Escriba el nombre para buscar..." autocomplete="off" oninput="debounceBuscarTercero(this.value)">
+            </label>
+            <div id="tercero-resultados"></div>
+            <div id="tercero-seleccionado" class="tercero-seleccionado" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="actions soci-save-actions">
+          <button class="primary soci-btn" id="btn-guardar-soci" onclick="guardarEnSOCI()">Guardar en SOCI</button>
+        </div>
+        <div id="soci-save-result"></div>
 
         <div class="actions">
           <button class="secondary" onclick="irPaso(2)">Editar proyecto</button>

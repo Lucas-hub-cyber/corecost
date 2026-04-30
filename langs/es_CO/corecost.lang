@@ -1,0 +1,8 @@
+CHARSET=UTF-8
+Module500101Name = Motor de Cotización (CoreCost)
+Module500101Desc = Motor de generación de cotizaciones para proyectos de estructura metálica
+MenuCorecost = Motor de Cotización
+CorecostSetup = Configuración CoreCost
+SaveToSOCI = Guardar en SOCI
+SaveSuccess = Cotización guardada exitosamente
+SaveError = Error al guardar la cotización
