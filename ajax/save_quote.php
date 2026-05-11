@@ -235,6 +235,8 @@ $descripcionLinea = 'Estructura metálica — ' . $etiquetaTipo . ' / ' . $etiqu
     . ' | Margen mínimo: ' . number_format($margenMinimoPct, 2) . '%' . "\n"
     . 'Precio mínimo: $' . number_format($precioMinimoTotal, 0, ',', '.');
 
+$costoM2 = round($costoEstimadoTotal / $areaM2, 2);
+    
 $lineResult = $propal->addline(
     $descripcionLinea,   // description
     $precioPorM2,        // pu_ht (precio unitario HT = precio/m²)
@@ -249,7 +251,10 @@ $lineResult = $propal->addline(
     0,                   // info_bits
     1,                   // type: 1=service
     -1,                  // rang
-    0                    // special_code
+    0,                   // special_code
+    0,
+    0,
+    $costoM2
 );
 
 if ($lineResult < 0)
